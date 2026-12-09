@@ -36,6 +36,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,13 +70,15 @@ fun HomeScreen(
 ) {
     val isAr = state.language != "en"
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = state.savedHomeScrollIndex)
+    val currentArticleCount by rememberUpdatedState(state.articles.size)
+    val currentIsLoading by rememberUpdatedState(state.isLoading)
 
     // Save scroll position & trigger infinite scroll near end
     LaunchedEffect(listState) {
         snapshotFlow { listState.firstVisibleItemIndex to (listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) }
             .collect { (first, lastVisible) ->
                 onSaveScroll(first)
-                if (state.articles.isNotEmpty() && lastVisible >= state.articles.size - 3 && !state.isLoading) {
+                if (currentArticleCount > 0 && lastVisible >= currentArticleCount - 3 && !currentIsLoading) {
                     onLoadMore()
                 }
             }

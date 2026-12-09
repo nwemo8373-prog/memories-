@@ -1,5 +1,6 @@
 package com.negmnews.app
 
+import android.app.Application
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.negmnews.app.data.firebase.FirebaseSafeProvider
@@ -20,8 +21,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = Application::class)
 class NegmCoreUnitTest {
 
     @Test
@@ -89,6 +92,21 @@ class NegmCoreUnitTest {
         assertEquals(2, clusters.size)
         assertEquals(2, GeoClusterUtils.filterByRegion(sample, GeoRegion.MENA).size)
         assertEquals(1, GeoClusterUtils.filterByRegion(sample, GeoRegion.EUROPE).size)
+    }
+
+    @Test
+    fun offlineFeedCache_andWidgetHeadline_persistCleanly() {
+        val context: Context = ApplicationProvider.getApplicationContext()
+        val store = OfflineStore(context)
+        val cached = listOf(
+            Article("w1", "hw1", "Headline 1", "Sum", "Body", NewsCategory.EGYPT, "ar", true, "", "BBC", "https://bbc.co.uk", "Cairo", 30.0444, 31.2357, "now", "now", 2)
+        )
+        store.cacheLatestFeed(cached)
+        store.saveLatestHeadlineForWidget("Headline 1", "BBC", "w1")
+
+        assertEquals(1, store.loadCachedFeed().size)
+        assertEquals("Headline 1", store.loadCachedFeed().first().title)
+        assertEquals(Triple("Headline 1", "BBC", "w1"), store.getWidgetData())
     }
 
     @Test

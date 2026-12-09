@@ -67,10 +67,21 @@ jobs:
       - name: Set up Gradle (matching gradle-wrapper.properties)
         uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: '8.11.1'
+          gradle-version: '8.13'
 
       - name: Run unit tests
+        env:
+          MAVEN_CENTRAL_MIRROR: https://maven-central.storage-download.googleapis.com/maven2/
         run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
+
+      - name: Upload unit test report on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-test-reports
+          path: app/build/reports/tests/testDebugUnitTest
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Assemble Debug APK
         run: gradle :app:assembleDebug --no-daemon --stacktrace

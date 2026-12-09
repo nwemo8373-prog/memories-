@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bookmark,
+  Flame,
+  History,
   Moon,
   RefreshCw,
   Search,
   Settings,
   Sun,
   WifiOff,
+  Zap,
 } from 'lucide-react';
 import {
   auth,
@@ -34,8 +37,11 @@ import { AdminDashboardView } from './components/AdminDashboardView';
 import { AndroidExplorerView } from './components/AndroidExplorerView';
 
 type AppTab = 'news' | 'live' | 'digest' | 'admin' | 'android';
+type FeedViewMode = 'all' | 'saved' | 'history';
 
 const SAVED_KEY = 'negm_offline_bookmarks_v1';
+const HISTORY_KEY = 'negm_read_history_v1';
+const FEED_CACHE_KEY = 'negm_cached_feed_v1';
 
 export default function App() {
   const [language, setLanguage] = useState<Language>(() => {
@@ -63,7 +69,13 @@ export default function App() {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
 
-  const [articles, setArticles] = useState<Article[]>([]);
+  const [articles, setArticles] = useState<Article[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(FEED_CACHE_KEY) || '[]');
+    } catch {
+      return [];
+    }
+  });
   const [diagnostics, setDiagnostics] = useState<SourceDiagnostic[]>([]);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -78,11 +90,20 @@ export default function App() {
       return [];
     }
   });
-  const [showSavedOnly, setShowSavedOnly] = useState(false);
+  const [readHistory, setReadHistory] = useState<Article[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    } catch {
+      return [];
+    }
+  });
+  const [feedMode, setFeedMode] = useState<FeedViewMode>('all');
+  const [breakingOnly, setBreakingOnly] = useState(false);
 
   const [user, setUser] = useState<User | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const savedScrollYRef = useRef<number | null>(null);
 
   const isAr = language === 'ar';
   const dataSaver = imageQuality === 'low';
@@ -143,10 +164,17 @@ export default function App() {
         const data = await res.json();
         const incoming: Article[] = data.items || [];
         setArticles((prev) => {
-          if (replace) return incoming;
-          const map = new Map(prev.map((item) => [item.id, item]));
-          incoming.forEach((item) => map.set(item.id, item));
-          return Array.from(map.values());
+          const next = replace
+            ? incoming
+            : Array.from(new Map([...prev, ...incoming].map((item) => [item.id, item])).values());
+          if (replace && category === 'all' && !searchQuery.trim() && next.length > 0) {
+            try {
+              localStorage.setItem(FEED_CACHE_KEY, JSON.stringify(next.slice(0, 24)));
+            } catch {
+              // ignore quota error
+            }
+          }
+          return next;
         });
         setHasMore(Boolean(data.hasMore));
         setPage(targetPage);
@@ -168,7 +196,7 @@ export default function App() {
   // Infinite scroll observer
   useEffect(() => {
     const node = sentinelRef.current;
-    if (!node || !hasMore || loading || activeTab !== 'news' || showSavedOnly) return;
+    if (!node || !hasMore || loading || activeTab !== 'news' || feedMode !== 'all') return;
     const obs = new IntersectionObserver((entries) => {
       if (entries[0]?.isIntersecting) {
         void fetchNews(page + 1, false);
@@ -176,7 +204,30 @@ export default function App() {
     });
     obs.observe(node);
     return () => obs.disconnect();
-  }, [hasMore, loading, page, activeTab, showSavedOnly, fetchNews]);
+  }, [hasMore, loading, page, activeTab, feedMode, fetchNews]);
+
+  function openArticle(article: Article) {
+    savedScrollYRef.current = window.scrollY;
+    setSelectedArticle(article);
+    setReadHistory((prev) => {
+      const next = [article, ...prev.filter((a) => a.id !== article.id)].slice(0, 30);
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+      } catch {
+        // ignore quota error
+      }
+      return next;
+    });
+  }
+
+  function closeArticle() {
+    setSelectedArticle(null);
+    const y = savedScrollYRef.current;
+    if (y !== null) {
+      savedScrollYRef.current = null;
+      requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior }));
+    }
+  }
 
   function toggleBookmark(article: Article) {
     setBookmarks((prev) => {
@@ -187,10 +238,17 @@ export default function App() {
     });
   }
 
-  const displayedArticles = useMemo(
-    () => (showSavedOnly ? bookmarks : articles),
-    [showSavedOnly, bookmarks, articles]
-  );
+  const displayedArticles = useMemo(() => {
+    const base = feedMode === 'saved' ? bookmarks : feedMode === 'history' ? readHistory : articles;
+    return breakingOnly ? base.filter((a) => a.isBreaking) : base;
+  }, [feedMode, bookmarks, readHistory, articles, breakingOnly]);
+
+  const trendingArticles = useMemo(() => {
+    if (articles.length < 4) return [];
+    return [...articles]
+      .sort((a, b) => Number(b.isBreaking) - Number(a.isBreaking) || (b.viewCount || 0) - (a.viewCount || 0))
+      .slice(0, 4);
+  }, [articles]);
 
   const leadArticle = displayedArticles[0];
   const secondaryArticles = displayedArticles.slice(1);
@@ -296,7 +354,7 @@ export default function App() {
               <span aria-hidden="true">·</span>
               <button
                 type="button"
-                onClick={() => setSelectedArticle(breakingHeadline)}
+                onClick={() => openArticle(breakingHeadline)}
                 className="truncate hover:underline text-start"
               >
                 {breakingHeadline.title}
@@ -356,16 +414,31 @@ export default function App() {
                 type="button"
                 onClick={() => {
                   setActiveTab('news');
-                  setShowSavedOnly((s) => !s);
+                  setFeedMode((m) => (m === 'saved' ? 'all' : 'saved'));
                 }}
                 className={`px-3 py-1.5 rounded-lg border flex items-center gap-1.5 whitespace-nowrap ${
-                  showSavedOnly
+                  feedMode === 'saved'
                     ? 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 border-transparent'
                     : 'border-stone-300 dark:border-slate-700'
                 }`}
               >
                 <Bookmark className="w-3.5 h-3.5" />
                 {isAr ? `المحفوظة (${bookmarks.length})` : `Saved (${bookmarks.length})`}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('news');
+                  setFeedMode((m) => (m === 'history' ? 'all' : 'history'));
+                }}
+                className={`px-3 py-1.5 rounded-lg border flex items-center gap-1.5 whitespace-nowrap ${
+                  feedMode === 'history'
+                    ? 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 border-transparent'
+                    : 'border-stone-300 dark:border-slate-700'
+                }`}
+              >
+                <History className="w-3.5 h-3.5" />
+                {isAr ? `السجل (${readHistory.length})` : `History (${readHistory.length})`}
               </button>
               <button
                 type="button"
@@ -423,18 +496,30 @@ export default function App() {
                 </div>
               </div>
 
-              {/* 9 Categories Segmented Bar */}
+              {/* 9 Categories Segmented Bar + Breaking Only filter */}
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                <button
+                  type="button"
+                  onClick={() => setBreakingOnly((b) => !b)}
+                  className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 flex items-center gap-1.5 transition-colors ${
+                    breakingOnly
+                      ? 'bg-red-700 text-white'
+                      : 'bg-white dark:bg-slate-900 border border-red-300 dark:border-red-900 text-red-700 dark:text-red-400'
+                  }`}
+                >
+                  <Zap className="w-3.5 h-3.5" />
+                  {isAr ? 'عاجل فقط' : 'Breaking'}
+                </button>
                 {CATEGORIES.map((cat) => (
                   <button
                     key={cat.id}
                     type="button"
                     onClick={() => {
-                      setShowSavedOnly(false);
+                      setFeedMode('all');
                       setCategory(cat.id);
                     }}
                     className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 transition-colors ${
-                      !showSavedOnly && category === cat.id
+                      feedMode === 'all' && category === cat.id
                         ? 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950'
                         : 'bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
                     }`}
@@ -453,8 +538,10 @@ export default function App() {
               {!loading && displayedArticles.length === 0 && (
                 <div className="p-10 text-center border border-stone-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 space-y-2">
                   <p className="font-semibold">
-                    {showSavedOnly
+                    {feedMode === 'saved'
                       ? isAr ? 'لا توجد أخبار محفوظة بعد.' : 'No saved articles yet.'
+                      : feedMode === 'history'
+                      ? isAr ? 'سجل القراءة فارغ حاليًا.' : 'Reading history is empty.'
                       : isAr ? 'لم يتم العثور على أخبار مطابقة.' : 'No matching stories found.'}
                   </p>
                   {diagnostics.length > 0 && (
@@ -468,7 +555,7 @@ export default function App() {
               {/* Lead Hero Story */}
               {leadArticle && (
                 <article
-                  onClick={() => setSelectedArticle(leadArticle)}
+                  onClick={() => openArticle(leadArticle)}
                   className="cursor-pointer grid grid-cols-1 lg:grid-cols-12 gap-6 border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-xl overflow-hidden items-stretch"
                 >
                   {!dataSaver && (
@@ -540,6 +627,33 @@ export default function App() {
                 </article>
               )}
 
+              {/* Trending & Most Read Strip */}
+              {feedMode === 'all' && !breakingOnly && trendingArticles.length > 0 && (
+                <section className="space-y-3">
+                  <div className="flex items-center gap-2 text-sm font-bold">
+                    <Flame className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                    <span>{isAr ? 'الأكثر قراءة وتداولاً' : 'Most Read & Trending'}</span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    {trendingArticles.map((trend, idx) => (
+                      <button
+                        key={`trend_${trend.id}`}
+                        type="button"
+                        onClick={() => openArticle(trend)}
+                        className="text-start p-4 rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-amber-500/60 transition-colors space-y-1.5"
+                      >
+                        <div className="text-[11px] text-slate-500 flex items-center gap-1.5 font-tabular">
+                          <span className="font-bold text-amber-700 dark:text-amber-400">0{idx + 1}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="truncate">{trend.sourceName}</span>
+                        </div>
+                        <p className="text-xs font-bold leading-snug line-clamp-2">{trend.title}</p>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
+
               {/* Editorial Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {secondaryArticles.map((art) => {
@@ -547,7 +661,7 @@ export default function App() {
                   return (
                     <article
                       key={art.id}
-                      onClick={() => setSelectedArticle(art)}
+                      onClick={() => openArticle(art)}
                       className="cursor-pointer border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-xl overflow-hidden flex flex-col justify-between hover:border-stone-400 dark:hover:border-slate-600 transition-colors"
                     >
                       <div>
@@ -609,7 +723,7 @@ export default function App() {
             <LiveAndMapView
               language={language}
               articles={articles}
-              onOpenArticle={(art) => setSelectedArticle(art)}
+              onOpenArticle={openArticle}
             />
           )}
 
@@ -662,7 +776,7 @@ export default function App() {
           fontScale={fontScale}
           user={user}
           isSaved={selectedArticle ? bookmarks.some((b) => b.id === selectedArticle.id) : false}
-          onClose={() => setSelectedArticle(null)}
+          onClose={closeArticle}
           onToggleSave={toggleBookmark}
           onRequireAuth={() => setAuthModalOpen(true)}
         />

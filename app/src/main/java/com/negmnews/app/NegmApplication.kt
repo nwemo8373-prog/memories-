@@ -39,16 +39,18 @@ class NegmApplication : Application() {
     }
 
     private fun schedulePeriodicNewsSync() {
-        val constraints = Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.CONNECTED)
-            .build()
-        val request = PeriodicWorkRequestBuilder<NewsSyncWorker>(15, TimeUnit.MINUTES)
-            .setConstraints(constraints)
-            .build()
-        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-            "negm_news_periodic_sync",
-            ExistingPeriodicWorkPolicy.KEEP,
-            request
-        )
+        runCatching {
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+            val request = PeriodicWorkRequestBuilder<NewsSyncWorker>(15, TimeUnit.MINUTES)
+                .setConstraints(constraints)
+                .build()
+            WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+                "negm_news_periodic_sync",
+                ExistingPeriodicWorkPolicy.KEEP,
+                request
+            )
+        }
     }
 }

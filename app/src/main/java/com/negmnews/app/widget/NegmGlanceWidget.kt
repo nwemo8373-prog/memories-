@@ -140,15 +140,17 @@ class RefreshBreakingWidgetAction : ActionCallback {
         parameters: ActionParameters
     ) {
         val store = OfflineStore(context)
-        val result = NewsNetworkClient.fetchArticles(
-            category = NewsCategory.ALL,
-            language = store.language,
-            query = "",
-            page = 1
-        )
-        result.getOrNull()?.firstOrNull()?.let { lead ->
-            store.saveLatestHeadlineForWidget(lead.title, lead.sourceName, lead.id)
+        runCatching {
+            val result = NewsNetworkClient.fetchArticles(
+                category = NewsCategory.ALL,
+                language = store.language,
+                query = "",
+                page = 1
+            )
+            result.getOrNull()?.firstOrNull()?.let { lead ->
+                store.saveLatestHeadlineForWidget(lead.title, lead.sourceName, lead.id)
+            }
         }
-        NegmGlanceWidget().updateAll(context)
+        runCatching { NegmGlanceWidget().updateAll(context) }
     }
 }

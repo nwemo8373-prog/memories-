@@ -2,8 +2,8 @@
 
 ## 1. ملخص البنية والتسليم الفعلي
 تم تنفيذ منظومة **NEGM NEWS | نجم نيوز** كاملة في هذا المستودع:
-- **تطبيق أندرويد (Kotlin + Jetpack Compose + MVVM)**: داخل `app/src/main/java/com/negmnews/app/` مع `build.gradle.kts` و`settings.gradle.kts` و`AndroidManifest.xml` وويدجت الشاشة الرئيسية `NegmGlanceWidget` (Jetpack Compose Glance) إلى جانب `NegmNewsWidgetProvider`، وخريطة التجمعات العنقودية والفلترة الجغرافية `GeoClusterUtils`، وإعدادات جودة الصور والخطوط وحجم القراءة، وخدمة المزامنة كل 15 دقيقة `NewsSyncWorker` ومشغل البث `Media3 ExoPlayer` ومحرك العلامة المائية `WatermarkEngine`.
-- **سير عمل GitHub Actions لبناء APK تلقائيًا**: في `.github/workflows/build-apk.yml` متوافق مع Node 24 (`actions/checkout@v6`, `actions/setup-java@v5`, `gradle/actions/setup-gradle@v6`, `actions/upload-artifact@v7`)، ويستخدم `gradle` مباشرة مع قبول تراخيص SDK 35، ويبني APK ويحفظه في Artifacts وGitHub Releases تلقائيًا.
+- **تطبيق أندرويد (Kotlin + Jetpack Compose + MVVM)**: داخل `app/src/main/java/com/negmnews/app/` مع `build.gradle.kts` و`settings.gradle.kts` و`AndroidManifest.xml` وويدجت الشاشة الرئيسية `NegmGlanceWidget` (Jetpack Compose Glance) إلى جانب `NegmNewsWidgetProvider`، وخريطة التجمعات العنقودية والفلترة الجغرافية `GeoClusterUtils`، والتخزين المؤقت للأخبار دون إنترنت `OfflineStore.cacheLatestFeed`، وإعدادات جودة الصور والخطوط وحجم القراءة، وخدمة المزامنة كل 15 دقيقة `NewsSyncWorker` ومشغل البث `Media3 ExoPlayer` ومحرك العلامة المائية `WatermarkEngine`.
+- **سير عمل GitHub Actions لبناء APK تلقائيًا**: في `.github/workflows/build-apk.yml` متوافق مع Node 24 (`actions/checkout@v6`, `actions/setup-java@v5`, `gradle/actions/setup-gradle@v6`, `actions/upload-artifact@v7`)، يستخدم **Gradle 8.13** مع قبول تراخيص SDK 35 وإعداد مرايا Robolectric (`@Config(sdk = [34])`)، ويبني APK ويرفعه في Artifacts وGitHub Releases تلقائيًا (مع رفع تقارير الاختبارات عند أي تعثر).
 - **التوافق الكامل عند غياب `google-services.json`**:
   - يتم تطبيق `com.google.gms.google-services` في `app/build.gradle.kts` بشرط وجود الملف فقط.
   - يتم قراءة `default_web_client_id` ديناميكيًا عبر `resources.getIdentifier(...)`.

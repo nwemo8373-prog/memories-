@@ -76,6 +76,20 @@ class OfflineStore(context: Context) {
     }
 
     fun saveBookmarks(items: List<Article>) {
+        prefs.edit().putString("offline_bookmarks", serializeArticles(items)).apply()
+    }
+
+    fun loadBookmarks(): List<Article> =
+        deserializeArticles(prefs.getString("offline_bookmarks", "[]") ?: "[]")
+
+    fun cacheLatestFeed(items: List<Article>) {
+        prefs.edit().putString("offline_cached_feed", serializeArticles(items.take(40))).apply()
+    }
+
+    fun loadCachedFeed(): List<Article> =
+        deserializeArticles(prefs.getString("offline_cached_feed", "[]") ?: "[]")
+
+    private fun serializeArticles(items: List<Article>): String {
         val arr = JSONArray()
         items.forEach { a ->
             arr.put(
@@ -100,11 +114,10 @@ class OfflineStore(context: Context) {
                 }
             )
         }
-        prefs.edit().putString("offline_bookmarks", arr.toString()).apply()
+        return arr.toString()
     }
 
-    fun loadBookmarks(): List<Article> {
-        val raw = prefs.getString("offline_bookmarks", "[]") ?: "[]"
+    private fun deserializeArticles(raw: String): List<Article> {
         val arr = runCatching { JSONArray(raw) }.getOrNull() ?: return emptyList()
         return (0 until arr.length()).mapNotNull { idx ->
             val obj = arr.optJSONObject(idx) ?: return@mapNotNull null

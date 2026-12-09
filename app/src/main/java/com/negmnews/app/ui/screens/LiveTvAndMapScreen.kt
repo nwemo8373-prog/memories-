@@ -182,6 +182,14 @@ fun LiveTvAndMapScreen(
                 }
             }
             Spacer(modifier = Modifier.height(8.dp))
+            val labelPaint = remember {
+                Paint().apply {
+                    color = android.graphics.Color.WHITE
+                    textAlign = Paint.Align.CENTER
+                    textSize = 26f
+                    isFakeBoldText = true
+                }
+            }
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(12.dp)) {
                     Canvas(
@@ -197,12 +205,6 @@ fun LiveTvAndMapScreen(
                         for (i in 1..6) {
                             val x = size.width * i / 7f
                             drawLine(Color(0xFF1E293B), Offset(x, 0f), Offset(x, size.height), 1.5f)
-                        }
-                        val labelPaint = Paint().apply {
-                            color = android.graphics.Color.WHITE
-                            textAlign = Paint.Align.CENTER
-                            textSize = 26f
-                            isFakeBoldText = true
                         }
                         clusters.forEach { cluster ->
                             val x = (((cluster.centerLng + 180.0) / 360.0) * size.width).toFloat()
@@ -230,8 +232,8 @@ fun LiveTvAndMapScreen(
                         }
                     }
                     Spacer(modifier = Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        clusters.take(5).forEach { cluster ->
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(clusters.take(8), key = { it.id }) { cluster ->
                             FilterChip(
                                 selected = selectedClusterId == cluster.id,
                                 onClick = {

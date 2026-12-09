@@ -67,6 +67,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application), T
             imageQuality = store.imageQuality,
             fontStyle = store.fontStyle,
             readerFontScale = store.readerFontScale,
+            articles = store.loadCachedFeed(),
             bookmarks = store.loadBookmarks(),
             history = store.loadHistory(),
             firebaseAvailable = FirebaseSafeProvider.isFirebaseAvailable(application),
@@ -186,6 +187,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application), T
             )
             result.onSuccess { fetched ->
                 val merged = if (reset) fetched else (state.articles + fetched).distinctBy { it.dedupeHash }
+                if (state.selectedCategory == NewsCategory.ALL && state.searchQuery.isBlank() && merged.isNotEmpty()) {
+                    store.cacheLatestFeed(merged)
+                }
                 merged.firstOrNull()?.let { lead ->
                     store.saveLatestHeadlineForWidget(lead.title, lead.sourceName, lead.id)
                 }

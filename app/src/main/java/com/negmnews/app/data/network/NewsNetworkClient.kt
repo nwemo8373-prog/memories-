@@ -32,6 +32,8 @@ object NewsNetworkClient {
 
     private val fallbackFeeds = listOf(
         DirectFeed("BBC News عربي", "https://feeds.bbci.co.uk/arabic/rss.xml", NewsCategory.WORLD, "ar", "القاهرة / الشرق الأوسط", 30.0444, 31.2357),
+        DirectFeed("الجزيرة نت", "https://www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9", NewsCategory.POLITICS, "ar", "الشرق الأوسط", 25.2854, 51.5310),
+        DirectFeed("سكاي نيوز عربية", "https://www.skynewsarabia.com/rss", NewsCategory.WORLD, "ar", "الإمارات / الشرق الأوسط", 24.4539, 54.3773),
         DirectFeed("France 24 عربي", "https://www.france24.com/ar/rss", NewsCategory.POLITICS, "ar", "دولي", 48.8566, 2.3522),
         DirectFeed("BBC World News", "https://feeds.bbci.co.uk/news/world/rss.xml", NewsCategory.WORLD, "en", "London", 51.5074, -0.1278),
         DirectFeed("BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml", NewsCategory.TECH, "en", "San Francisco", 37.7749, -122.4194),
@@ -325,7 +327,7 @@ object NewsNetworkClient {
             setRequestProperty("Content-Type", "application/json")
         }
         OutputStreamWriter(conn.outputStream).use { it.write(body) }
-        val stream = if (conn.responseCode in 200..299) conn.inputStream else conn.errorStream
+        val stream = (if (conn.responseCode in 200..299) conn.inputStream else conn.errorStream) ?: return ""
         return stream.bufferedReader().use(BufferedReader::readText)
     }
 

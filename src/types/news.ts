@@ -32,6 +32,7 @@ export interface Article {
   publishedAt: string;
   updatedAt: string;
   readMinutes: number;
+  viewCount?: number;
 }
 
 export interface LiveChannel {
