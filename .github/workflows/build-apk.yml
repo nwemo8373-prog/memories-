@@ -19,11 +19,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      - name: Set up JDK 21
+      - name: Set up JDK 17
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '17'
 
       - name: Ensure .env exists
         run: |
@@ -50,7 +50,7 @@ jobs:
               -dname "CN=Android Debug,O=NEGM NEWS,C=EG"
           fi
 
-      - name: Set up Android SDK platforms & build-tools (compileSdk 35)
+      - name: Set up Android SDK platforms & build-tools (compileSdk 35 & Robolectric 34)
         run: |
           SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           if [ -z "$SDK_ROOT" ]; then
@@ -62,29 +62,33 @@ jobs:
             SDKMANAGER="$(find "$SDK_ROOT" -name sdkmanager -type f 2>/dev/null | head -n 1)"
           fi
           yes | "$SDKMANAGER" --licenses > /dev/null || true
-          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "platforms;android-34" "build-tools;35.0.0"
 
       - name: Set up Gradle (matching gradle-wrapper.properties)
         uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: '8.13'
+          gradle-version: '8.14.3'
+
+      - name: Assemble Debug APK
+        run: gradle :app:assembleDebug --no-daemon --console=plain
 
       - name: Run unit tests
         env:
           MAVEN_CENTRAL_MIRROR: https://maven-central.storage-download.googleapis.com/maven2/
-        run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          gradle :app:testDebugUnitTest --no-daemon --console=plain 2>&1 | tee gradle-test.log
 
-      - name: Upload unit test report on failure
+      - name: Upload failure diagnostics
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: unit-test-reports
-          path: app/build/reports/tests/testDebugUnitTest
+          name: build-failure-diagnostics
+          path: |
+            gradle-test.log
+            app/build/reports/tests/testDebugUnitTest
           if-no-files-found: ignore
           retention-days: 7
-
-      - name: Assemble Debug APK
-        run: gradle :app:assembleDebug --no-daemon --stacktrace
 
       - name: Locate APK output
         id: apk

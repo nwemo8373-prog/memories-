@@ -76,7 +76,7 @@ private fun BreakingNewsGlanceContent(
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
-            .background(ColorProvider(Color(0xFF0B1120)))
+            .background(Color(0xFF0B1120))
             .padding(14.dp)
             .clickable(actionStartActivity(openIntent)),
         verticalAlignment = Alignment.Vertical.Top

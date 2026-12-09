@@ -3,7 +3,7 @@
 ## 1. ملخص البنية والتسليم الفعلي
 تم تنفيذ منظومة **NEGM NEWS | نجم نيوز** كاملة في هذا المستودع:
 - **تطبيق أندرويد (Kotlin + Jetpack Compose + MVVM)**: داخل `app/src/main/java/com/negmnews/app/` مع `build.gradle.kts` و`settings.gradle.kts` و`AndroidManifest.xml` وويدجت الشاشة الرئيسية `NegmGlanceWidget` (Jetpack Compose Glance) إلى جانب `NegmNewsWidgetProvider`، وخريطة التجمعات العنقودية والفلترة الجغرافية `GeoClusterUtils`، والتخزين المؤقت للأخبار دون إنترنت `OfflineStore.cacheLatestFeed`، وإعدادات جودة الصور والخطوط وحجم القراءة، وخدمة المزامنة كل 15 دقيقة `NewsSyncWorker` ومشغل البث `Media3 ExoPlayer` ومحرك العلامة المائية `WatermarkEngine`.
-- **سير عمل GitHub Actions لبناء APK تلقائيًا**: في `.github/workflows/build-apk.yml` متوافق مع Node 24 (`actions/checkout@v6`, `actions/setup-java@v5`, `gradle/actions/setup-gradle@v6`, `actions/upload-artifact@v7`)، يستخدم **Gradle 8.13** مع قبول تراخيص SDK 35 وإعداد مرايا Robolectric (`@Config(sdk = [34])`)، ويبني APK ويرفعه في Artifacts وGitHub Releases تلقائيًا (مع رفع تقارير الاختبارات عند أي تعثر).
+- **سير عمل GitHub Actions لبناء APK تلقائيًا**: في `.github/workflows/build-apk.yml` متوافق مع Node 24 (`actions/checkout@v6`, `actions/setup-java@v5`, `gradle/actions/setup-gradle@v6`, `actions/upload-artifact@v7`)، يستخدم **JDK 17 وGradle 8.14.3** مع قبول تراخيص SDK 35 و34 وإعداد مرايا Robolectric (`@Config(sdk = [34])`)، ويبني APK ويرفعه في Artifacts وGitHub Releases تلقائيًا (مع رفع ملف السجل وتقارير الاختبارات عند أي تعثر).
 - **التوافق الكامل عند غياب `google-services.json`**:
   - يتم تطبيق `com.google.gms.google-services` في `app/build.gradle.kts` بشرط وجود الملف فقط.
   - يتم قراءة `default_web_client_id` ديناميكيًا عبر `resources.getIdentifier(...)`.
@@ -19,11 +19,11 @@
 ## 2. خطوات تشغيل المشروع والحصول على APK / AAB
 ### أ. عبر GitHub Actions (بدون متجر Play)
 1. ارفع المستودع إلى GitHub على فرع `main`.
-2. سيعمل `.github/workflows/build-apk.yml` تلقائيًا وينفّذ `gradle :app:testDebugUnitTest` ثم `gradle :app:assembleDebug`.
+2. سيعمل `.github/workflows/build-apk.yml` تلقائيًا وينفّذ `gradle :app:assembleDebug` ثم `gradle :app:testDebugUnitTest`.
 3. حمّل ملف الـ APK من **GitHub Releases** أو من **Workflow Artifacts**.
 
 ### ب. محليًا في Android Studio
-1. افتح المجلد الجذري للمشروع في **Android Studio Ladybug / Meerkat** مع **JDK 21**.
+1. افتح المجلد الجذري للمشروع في **Android Studio Ladybug / Meerkat** مع **JDK 17**.
 2. (اختياري لـ Google Sign-In وFCM على أندرويد): نزّل `google-services.json` من مشروع Firebase `gen-lang-client-0776019211` وضعه في `app/google-services.json`.
 3. لبناء نسخة المتجر الموقّعة:
    - `gradle :app:bundleRelease` ينتج `app/build/outputs/bundle/release/app-release.aab`.
