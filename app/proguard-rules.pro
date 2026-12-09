@@ -1,0 +1,2 @@
+-keep class com.negmnews.app.data.model.** { *; }
+-dontwarn com.google.firebase.**

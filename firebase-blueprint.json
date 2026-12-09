@@ -1,0 +1,244 @@
+{
+  "entities": {
+    "Article": {
+      "title": "Article",
+      "description": "Published or draft news article with source attribution, category, and optional geo coordinates.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 220 },
+        "summary": { "type": "string", "maxLength": 1200 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 25000 },
+        "category": {
+          "type": "string",
+          "enum": ["egypt", "world", "politics", "economy", "sports", "tech", "arts", "incidents", "health"]
+        },
+        "language": { "type": "string", "enum": ["ar", "en"] },
+        "status": { "type": "string", "enum": ["draft", "published", "scheduled", "retracted"] },
+        "isBreaking": { "type": "boolean" },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "sourceName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "sourceUrl": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "dedupeHash": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "locationName": { "type": "string", "maxLength": 120 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "viewCount": { "type": "integer" },
+        "readMinutes": { "type": "integer" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content", "category", "language", "status", "isBreaking", "sourceName", "sourceUrl", "dedupeHash", "viewCount", "readMinutes", "authorId", "publishedAt", "updatedAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Authenticated reader comment or reply on an article.",
+      "type": "object",
+      "properties": {
+        "articleId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "userPhotoUrl": { "type": "string", "maxLength": 500 },
+        "parentCommentId": { "type": "string", "maxLength": 128 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "likesCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["active", "flagged", "hidden"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["articleId", "userId", "userName", "body", "likesCount", "status", "createdAt", "updatedAt"]
+    },
+    "CommentLike": {
+      "title": "CommentLike",
+      "description": "Per-user like marker on a comment.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "UserPublic": {
+      "title": "UserPublic",
+      "description": "Public non-PII user profile metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["reader", "editor", "admin"] },
+        "isBanned": { "type": "boolean" },
+        "preferredLanguage": { "type": "string", "enum": ["ar", "en"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "isBanned", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Isolated private PII and notification preferences for a user.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 200 },
+        "breakingOnly": { "type": "boolean" },
+        "quietHoursStart": { "type": "integer" },
+        "quietHoursEnd": { "type": "integer" },
+        "dataSaverMode": { "type": "boolean" },
+        "fcmToken": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["breakingOnly", "dataSaverMode", "updatedAt"]
+    },
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "Saved article for cross-device sync and offline reading.",
+      "type": "object",
+      "properties": {
+        "articleId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 220 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "sourceName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "savedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["articleId", "title", "category", "sourceName", "savedAt"]
+    },
+    "ReadHistory": {
+      "title": "ReadHistory",
+      "description": "User reading history and scroll position restore.",
+      "type": "object",
+      "properties": {
+        "articleId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 220 },
+        "scrollOffset": { "type": "integer" },
+        "readAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["articleId", "title", "scrollOffset", "readAt"]
+    },
+    "ModerationReport": {
+      "title": "ModerationReport",
+      "description": "Reader report for abusive comments or inaccurate article links.",
+      "type": "object",
+      "properties": {
+        "targetType": { "type": "string", "enum": ["comment", "article"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "articleId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["open", "resolved", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetType", "targetId", "articleId", "reporterId", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "NewsSource": {
+      "title": "NewsSource",
+      "description": "Licensed RSS or API feed configuration.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "feedUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "language": { "type": "string", "enum": ["ar", "en"] },
+        "enabled": { "type": "boolean" },
+        "rateLimitMinutes": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "feedUrl", "category", "language", "enabled", "rateLimitMinutes", "updatedAt"]
+    },
+    "LiveChannel": {
+      "title": "LiveChannel",
+      "description": "Licensed HLS/M3U8 live news channel or video report.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "streamUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "language": { "type": "string", "enum": ["ar", "en"] },
+        "isLive": { "type": "boolean" },
+        "licenseAttribution": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "thumbnailUrl": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "streamUrl", "category", "language", "isLive", "licenseAttribution", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative action log.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorEmail": { "type": "string", "maxLength": 200 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "targetPath": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "actorEmail", "action", "targetPath", "summary", "createdAt"]
+    },
+    "SystemConfig": {
+      "title": "SystemConfig",
+      "description": "Global moderation, notification, and watermark settings.",
+      "type": "object",
+      "properties": {
+        "commentsEnabled": { "type": "boolean" },
+        "notificationsEnabled": { "type": "boolean" },
+        "watermarkPosition": { "type": "string", "enum": ["top-left", "top-right", "bottom-left", "bottom-right"] },
+        "watermarkOpacity": { "type": "number" },
+        "watermarkSize": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["commentsEnabled", "notificationsEnabled", "watermarkPosition", "watermarkOpacity", "watermarkSize", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/Article" },
+      "description": "Published, draft, scheduled, and retracted news articles."
+    },
+    "/articles/{articleId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Reader comments and threaded replies under an article."
+    },
+    "/articles/{articleId}/comments/{commentId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/CommentLike" },
+      "description": "User likes on a comment."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublic" },
+      "description": "Public non-PII user metadata."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Isolated PII and notification preferences."
+    },
+    "/users/{userId}/bookmarks/{articleId}": {
+      "schema": { "$ref": "#/entities/Bookmark" },
+      "description": "Saved articles synced across devices."
+    },
+    "/users/{userId}/history/{articleId}": {
+      "schema": { "$ref": "#/entities/ReadHistory" },
+      "description": "Reading history and scroll position."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ModerationReport" },
+      "description": "Abuse and correction reports."
+    },
+    "/sources/{sourceId}": {
+      "schema": { "$ref": "#/entities/NewsSource" },
+      "description": "Licensed RSS/API news sources."
+    },
+    "/liveChannels/{channelId}": {
+      "schema": { "$ref": "#/entities/LiveChannel" },
+      "description": "Licensed HLS/M3U8 live broadcast channels."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Administrative audit trail."
+    },
+    "/systemConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SystemConfig" },
+      "description": "Global platform configuration."
+    }
+  }
+}

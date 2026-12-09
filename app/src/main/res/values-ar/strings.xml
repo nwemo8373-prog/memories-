@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">نجم نيوز</string>
+    <string name="breaking_news">عاجل</string>
+    <string name="tab_home">الرئيسية</string>
+    <string name="tab_live">البث والخريطة</string>
+    <string name="tab_saved">المحفوظات</string>
+    <string name="tab_profile">الحساب</string>
+    <string name="tab_admin">الإدارة</string>
+    <string name="widget_description">أحدث الأخبار العاجلة من نجم نيوز</string>
+</resources>

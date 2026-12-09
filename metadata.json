@@ -1,0 +1,6 @@
+{
+  "name": "NEGM NEWS | نجم نيوز",
+  "description": "Smart Arabic & English news platform with Gemini AI assistant (مساعد نجم), real-time RSS/Firestore aggregation, admin analytics dashboard, watermark studio, and complete Android Kotlin Jetpack Compose codebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
