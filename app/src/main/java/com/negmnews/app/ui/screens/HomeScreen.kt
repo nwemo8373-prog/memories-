@@ -153,8 +153,9 @@ fun HomeScreen(
                     }
                 }
                 state.errorMessage != null && state.articles.isEmpty() -> {
+                    val errMsg = state.errorMessage
                     Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                        Text(state.errorMessage, color = MaterialTheme.colorScheme.error)
+                        Text(errMsg, color = MaterialTheme.colorScheme.error)
                     }
                 }
                 else -> {
@@ -225,7 +226,7 @@ private fun LeadStoryCard(
                 AsyncImage(
                     model = ImageRequest.Builder(context)
                         .data(article.imageUrl)
-                        .apply { if (imageQuality == "medium") size(640) }
+                        .apply { if (imageQuality == "medium") size(640, 360) }
                         .build(),
                     contentDescription = article.title,
                     contentScale = ContentScale.Crop,
@@ -324,7 +325,7 @@ private fun ArticleRowCard(
             AsyncImage(
                 model = ImageRequest.Builder(context)
                     .data(article.imageUrl)
-                    .apply { if (imageQuality == "medium") size(360) }
+                    .apply { if (imageQuality == "medium") size(360, 360) }
                     .build(),
                 contentDescription = article.title,
                 contentScale = ContentScale.Crop,

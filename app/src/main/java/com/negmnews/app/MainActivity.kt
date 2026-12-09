@@ -62,6 +62,7 @@ import com.negmnews.app.ui.screens.HomeScreen
 import com.negmnews.app.ui.screens.LiveTvAndMapScreen
 import com.negmnews.app.ui.screens.ProfileAndSettingsScreen
 import com.negmnews.app.ui.theme.NegmNewsTheme
+import com.negmnews.app.ui.viewmodel.MainUiState
 import com.negmnews.app.ui.viewmodel.MainViewModel
 
 class MainActivity : ComponentActivity() {
@@ -100,6 +101,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
         extractDeepLink(intent)
     }
 

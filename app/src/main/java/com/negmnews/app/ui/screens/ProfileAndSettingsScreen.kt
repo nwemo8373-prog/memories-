@@ -163,10 +163,11 @@ fun ProfileAndSettingsScreen(
                         ) {
                             Text(if (isRegisterMode) (if (isAr) "إنشاء حساب" else "Sign Up") else (if (isAr) "دخول" else "Sign In"))
                         }
-                        if (!webClientId.isNullOrBlank() && state.firebaseAvailable) {
+                        val safeWebClientId = webClientId?.takeIf { it.isNotBlank() }
+                        if (safeWebClientId != null && state.firebaseAvailable) {
                             OutlinedButton(onClick = {
                                 val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-                                    .requestIdToken(webClientId)
+                                    .requestIdToken(safeWebClientId)
                                     .requestEmail()
                                     .build()
                                 googleLauncher.launch(GoogleSignIn.getClient(context, gso).signInIntent)

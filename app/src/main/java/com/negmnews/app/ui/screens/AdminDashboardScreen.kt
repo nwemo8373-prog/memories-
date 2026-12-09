@@ -64,51 +64,50 @@ fun AdminDashboardScreen(state: MainUiState) {
                     )
                 }
             }
-            return
-        }
-
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Card(modifier = Modifier.weight(1f)) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Text(if (isAr) "الأخبار المحمّلة" else "Loaded Stories", style = MaterialTheme.typography.labelSmall)
-                    Text("${state.articles.size}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        } else {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Card(modifier = Modifier.weight(1f)) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Text(if (isAr) "الأخبار المحمّلة" else "Loaded Stories", style = MaterialTheme.typography.labelSmall)
+                        Text("${state.articles.size}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    }
+                }
+                Card(modifier = Modifier.weight(1f)) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Text(if (isAr) "القنوات المباشرة" else "Live Channels", style = MaterialTheme.typography.labelSmall)
+                        Text("${state.liveChannels.size}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
-            Card(modifier = Modifier.weight(1f)) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Text(if (isAr) "القنوات المباشرة" else "Live Channels", style = MaterialTheme.typography.labelSmall)
-                    Text("${state.liveChannels.size}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(if (isAr) "إعدادات العلامة المائية NEGM NEWS" else "NEGM NEWS Watermark Settings", fontWeight = FontWeight.Bold)
+                    Text("${if (isAr) "الشفافية" else "Opacity"}: ${(wmOpacity * 100).toInt()}%")
+                    Slider(value = wmOpacity, onValueChange = { wmOpacity = it }, valueRange = 0.2f..1.0f)
+                    Text("${if (isAr) "الحجم" else "Size"}: ${(wmSize * 100).toInt()}%")
+                    Slider(value = wmSize, onValueChange = { wmSize = it }, valueRange = 0.08f..0.4f)
                 }
             }
-        }
 
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(if (isAr) "إعدادات العلامة المائية NEGM NEWS" else "NEGM NEWS Watermark Settings", fontWeight = FontWeight.Bold)
-                Text("${if (isAr) "الشفافية" else "Opacity"}: ${(wmOpacity * 100).toInt()}%")
-                Slider(value = wmOpacity, onValueChange = { wmOpacity = it }, valueRange = 0.2f..1.0f)
-                Text("${if (isAr) "الحجم" else "Size"}: ${(wmSize * 100).toInt()}%")
-                Slider(value = wmSize, onValueChange = { wmSize = it }, valueRange = 0.08f..0.4f)
-            }
-        }
-
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(if (isAr) "إرسال إشعار عاجل (FCM)" else "Broadcast FCM Alert", fontWeight = FontWeight.Bold)
-                OutlinedTextField(
-                    value = pushTitle,
-                    onValueChange = { pushTitle = it },
-                    label = { Text(if (isAr) "عنوان الإشعار" else "Alert Title") },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = pushBody,
-                    onValueChange = { pushBody = it },
-                    label = { Text(if (isAr) "نص الإشعار" else "Alert Body") },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Button(onClick = { pushTitle = ""; pushBody = "" }) {
-                    Text(if (isAr) "إرسال عبر Cloud Functions" else "Dispatch via Cloud Functions")
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(if (isAr) "إرسال إشعار عاجل (FCM)" else "Broadcast FCM Alert", fontWeight = FontWeight.Bold)
+                    OutlinedTextField(
+                        value = pushTitle,
+                        onValueChange = { pushTitle = it },
+                        label = { Text(if (isAr) "عنوان الإشعار" else "Alert Title") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = pushBody,
+                        onValueChange = { pushBody = it },
+                        label = { Text(if (isAr) "نص الإشعار" else "Alert Body") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Button(onClick = { pushTitle = ""; pushBody = "" }) {
+                        Text(if (isAr) "إرسال عبر Cloud Functions" else "Dispatch via Cloud Functions")
+                    }
                 }
             }
         }

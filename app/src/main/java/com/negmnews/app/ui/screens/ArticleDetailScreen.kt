@@ -115,7 +115,7 @@ fun ArticleDetailScreen(
             AsyncImage(
                 model = ImageRequest.Builder(context)
                     .data(article.imageUrl)
-                    .apply { if (state.imageQuality == "medium") size(720) }
+                    .apply { if (state.imageQuality == "medium") size(720, 480) }
                     .build(),
                 contentDescription = article.title,
                 contentScale = ContentScale.Crop,

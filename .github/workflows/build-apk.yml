@@ -70,14 +70,24 @@ jobs:
           gradle-version: '8.14.3'
 
       - name: Assemble Debug APK
-        run: gradle :app:assembleDebug --no-daemon --console=plain
+        run: |
+          set -o pipefail
+          if ! gradle :app:assembleDebug --no-daemon --console=plain --stacktrace 2>&1 | tee gradle-build.log; then
+            echo "===== LAST 120 LINES OF gradle-build.log ====="
+            tail -n 120 gradle-build.log
+            exit 1
+          fi
 
       - name: Run unit tests
         env:
           MAVEN_CENTRAL_MIRROR: https://maven-central.storage-download.googleapis.com/maven2/
         run: |
           set -o pipefail
-          gradle :app:testDebugUnitTest --no-daemon --console=plain 2>&1 | tee gradle-test.log
+          if ! gradle :app:testDebugUnitTest --no-daemon --console=plain --stacktrace 2>&1 | tee gradle-test.log; then
+            echo "===== LAST 120 LINES OF gradle-test.log ====="
+            tail -n 120 gradle-test.log
+            exit 1
+          fi
 
       - name: Upload failure diagnostics
         if: failure()
@@ -85,6 +95,7 @@ jobs:
         with:
           name: build-failure-diagnostics
           path: |
+            gradle-build.log
             gradle-test.log
             app/build/reports/tests/testDebugUnitTest
           if-no-files-found: ignore

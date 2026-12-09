@@ -30,7 +30,7 @@ import androidx.glance.layout.padding
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import androidx.glance.unit.ColorProvider
+import androidx.glance.color.ColorProvider
 import com.negmnews.app.MainActivity
 import com.negmnews.app.data.local.OfflineStore
 import com.negmnews.app.data.model.NewsCategory
